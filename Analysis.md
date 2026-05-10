@@ -27,55 +27,7 @@ https://cgl.ethz.ch/Downloads/Publications/Papers/2003/Tes03/Tes03.pdf
 https://dyn4j.org/2010/01/sat/#sat-intro
 
 ## Implementation
-### Spatial Hash Grid
-To avoid the O(n*m) cost of checking every object against every other object, I implemented a uniform spatial hash grid. Each object is inserted into one or more grid cells based on its world‑space position.
-#### Transforming from world to cell coordinates
-```C++
-SpatialHashGrid::CellCoord SpatialHashGrid::toCell(const glm::vec3 &pos) const {
-    return {
-        (int) std::floor(pos.x/cellSize),
-        (int) std::floor(pos.y/cellSize),
-        (int) std::floor(pos.z/cellSize)
-    };
-}
-```
-#### Hashing 3D cell coordinates
-I use the same prime-based hashing as in Optimized Spatial Hashing for Collision Detection of Deformable Objects.(Teschner et al., 2003)
-``` C++
-struct CellCoordHash {
-        size_t operator()(const CellCoord& c) const {
-            return (size_t)(
-                c.i * 73856093 ^
-                c.j * 19349663 ^
-                c.k * 83492791
-            );
-        }
-    };
-```
-#### Inserting objects into the grid
-Each object computes which grid cells its vertices occupy.
-Objects in the same or neighbouring cells are considered potential collision pairs.
-```C++
-for (auto& [coord, objects] : table) {
-        for (auto& off : neighborOffsets) {
-            CellCoord neighbor = {coord.i+off.i, coord.j+off.j, coord.k+off.k};
 
-            if (!table.contains(neighbor)) {
-                continue;
-            }
-
-            auto& others = table[neighbor];
-
-            for (auto* A : objects) {
-                for (auto* B : others) {
-                    if (A<B) {
-                        pairs.emplace_back(A,B);
-                    }
-                }
-            }
-        }
-    }
-```
 ### Separating Axis Theorem (SAT)
 When the grid identifies the potential pairs, I run SAT test to determine whether two convex meshes collide. As I mentioned earlier SAT works by projecting both objects onto a set of axes. If any axis shows a gap between projections, the objects do not collide. 
 
@@ -143,6 +95,58 @@ if (SATCollision(A, B)) {
     object.color = glm::vec3(0, 1, 0); 
 }
 
+```
+![NoGridCollision](https://github.com/hristodinkov/AdvRendering/blob/main/Graphs%20and%20Images/cubes_noGrid.gif)
+<img src="Graphs and Images/cubes_noGrid.gif" width="500" height="500">
+
+### Spatial Hash Grid
+To avoid the O(n*m) cost of checking every object against every other object, I implemented a uniform spatial hash grid. Each object is inserted into one or more grid cells based on its world‑space position.
+#### Transforming from world to cell coordinates
+```C++
+SpatialHashGrid::CellCoord SpatialHashGrid::toCell(const glm::vec3 &pos) const {
+    return {
+        (int) std::floor(pos.x/cellSize),
+        (int) std::floor(pos.y/cellSize),
+        (int) std::floor(pos.z/cellSize)
+    };
+}
+```
+#### Hashing 3D cell coordinates
+I use the same prime-based hashing as in Optimized Spatial Hashing for Collision Detection of Deformable Objects.(Teschner et al., 2003)
+``` C++
+struct CellCoordHash {
+        size_t operator()(const CellCoord& c) const {
+            return (size_t)(
+                c.i * 73856093 ^
+                c.j * 19349663 ^
+                c.k * 83492791
+            );
+        }
+    };
+```
+#### Inserting objects into the grid
+Each object computes which grid cells its vertices occupy.
+Objects in the same or neighbouring cells are considered potential collision pairs.
+```C++
+for (auto& [coord, objects] : table) {
+        for (auto& off : neighborOffsets) {
+            CellCoord neighbor = {coord.i+off.i, coord.j+off.j, coord.k+off.k};
+
+            if (!table.contains(neighbor)) {
+                continue;
+            }
+
+            auto& others = table[neighbor];
+
+            for (auto* A : objects) {
+                for (auto* B : others) {
+                    if (A<B) {
+                        pairs.emplace_back(A,B);
+                    }
+                }
+            }
+        }
+    }
 ```
 **References:** <br>‌
 * Teschner, M., Heidelberger, B., Müller, M., Pomeranets, D., & Gross, M. (2003). Optimized spatial hashing for collision detection of deformable objects. In Proceedings of Vision, Modeling, and Visualization (VMV 2003) (pp. 563–572). ETH Zurich Computer Graphics Laboratory. Retrieved May 10, 2026, from <br>
