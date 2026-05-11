@@ -97,7 +97,6 @@ if (SATCollision(A, B)) {
 
 ```
 ![NoGridCollision](https://github.com/hristodinkov/AdvRendering/blob/main/Graphs%20and%20Images/cubes_noGrid.gif)
-<img src="Graphs and Images/cubes_noGrid.gif" width="500" height="500">
 
 ### Spatial Hash Grid
 To avoid the O(n*m) cost of checking every object against every other object, I implemented a uniform spatial hash grid. Each object is inserted into one or more grid cells based on its world‑space position.
@@ -148,6 +147,30 @@ for (auto& [coord, objects] : table) {
         }
     }
 ```
+![GridCollision](https://github.com/hristodinkov/AdvRendering/blob/main/Graphs%20and%20Images/cubes_withGrid.gif)
 **References:** <br>‌
 * Teschner, M., Heidelberger, B., Müller, M., Pomeranets, D., & Gross, M. (2003). Optimized spatial hashing for collision detection of deformable objects. In Proceedings of Vision, Modeling, and Visualization (VMV 2003) (pp. 563–572). ETH Zurich Computer Graphics Laboratory. Retrieved May 10, 2026, from <br>
 https://cgl.ethz.ch/Downloads/Publications/Papers/2003/Tes03/Tes03.pdf
+
+## Benchmarking Tool
+The benchmarking tool in my engine is designed to measure the performance of the collision detection system under different settings. It allows you to control the number of objects in the scene, the type of objects inside the scene, the cell size of the grid, enabling/disabling the hash grid, and turning on and off the rendering of the camera. This ensures that each test runs under the same conditions and can remove the rendering part from the engine to focus more on collision-connected performance.
+
+During each frame of a benchmark run, the program records several metrics:
+* Time
+* Current frame of record
+* FPS recorded for this frame
+* The number of SAT tests this frame
+* How much time does the engine need to perform all of the SAT tests this frame
+* The label of the test
+* Number of objects
+* Variable that stores whether the grid was turned on: 0 - false, 1 - true
+* The seed on which the test was performed.
+
+The benchmark runs for a fixed number of frames, ensuring that each configuration is tested for the same duration regardless of FPS. The tool also uses a fixed random seed when spawning objects, so each benchmark configuration uses the same object positions, making comparisons fair and reproducible.
+
+At the end of the run, the tool outputs all collected samples into a CSV file. The CSV contains one row per frame, in the following format:
+```CSV
+label,objects,useGrid,seed,time,frame,fps,frameTime,satTests,satTime
+```
+This data is later used to generate graphs and compare the performance of SAT alone versus SAT combined with the spatial hash grid.
+## Test and Analysis
