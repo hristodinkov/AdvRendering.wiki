@@ -208,3 +208,8 @@ The main trade-off of the spatial hash grid is that cell size must be tuned per 
 Additionally, the current implementation maps each object to a single cell based on its centre position. Objects that span multiple cells are therefore only registered in one cell, which causes the missed collisions at small cell sizes. A more robust approach would be to insert each object into all cells its bounding box overlaps, at the cost of higher memory usage and more duplicate pair checks.
 
 Finally, a remaining limitation of the current system is that all tests were performed in scenes where objects were evenly spread out. Real game scenes rarely behave this way. It is more often that objects cluster together in certain areas, creating local hotspots where many collisions happen at once. These crowded regions can temporarily increase the workload of the grid and reduce its efficiency. Future testing should therefore include scenes with both evenly spaced and clustered objects to better understand how the system behaves under more realistic conditions.
+
+**References:** <br>
+
+* Teschner, M., Heidelberger, B., Müller, M., Pomeranets, D., & Gross, M. (2003). Optimized spatial hashing for collision detection of deformable objects. In Proceedings of Vision, Modeling, and Visualization (VMV 2003) (pp. 563–572). ETH Zurich Computer Graphics Laboratory. Retrieved May 10, 2026, from <br>
+https://cgl.ethz.ch/Downloads/Publications/Papers/2003/Tes03/Tes03.pdf
