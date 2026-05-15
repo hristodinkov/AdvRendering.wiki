@@ -176,7 +176,7 @@ This data is later used to generate graphs and compare the performance of SAT al
 
 ## Test and Analysis
 
-The following tests were conducted on a fixed hardware setup (Victus by HP Gaming Laptop 16, AMD Ryzen 7 7840HS, NVIDIA GeForce RTX 4060 Laptop GPU, 32GB RAM) with only the engine running to minimise external interference. All tests used a fixed random seed (47) to ensure identical object spawn positions, axes of movement and phase offsets across every setting. Each test recorded 200 frames using a fixed timestep of 1/60s to guarantee that every object movement is the same regardless of actual frame rate. The baseline for all comparisons is the no-grid test, where every object is tested against every other object(including itself as well) using SAT directly.
+The following tests were conducted on a fixed hardware setup (Victus by HP Gaming Laptop 16, AMD Ryzen 7 7840HS, NVIDIA GeForce RTX 4060 Laptop GPU, 32GB RAM) with only the engine running to minimise external interference. All tests used a fixed random seed (47) to ensure identical object spawn positions, axes of movement and phase offsets across every setting. Each test recorded 200 frames using a fixed timestep of 1/60s to guarantee that every object movement is the same regardless of actual frame rate. The baseline for all comparisons is the no-grid test, where every object is tested against every other object using SAT directly.
 
 ### Figure 1 — Frame Time vs Object Count (Grid vs No Grid)
 ![Figure 1](https://github.com/hristodinkov/AdvRendering/blob/main/Graphs%20and%20Images/FrameTimeVsObjCount.png)
@@ -187,6 +187,8 @@ The logarithmic scale reveals that both no-grid lines grow in a curve consistent
 
 ### Figure 2 — SAT Tests vs Object Count (Grid vs No Grid)
 ![Figure 2](https://github.com/hristodinkov/AdvRendering/blob/main/Graphs%20and%20Images/SATTestsVSObjCountGridvsNoGrid.png)
+
+Figure 2 proves the Big-O notation complexity of both approaches. The no-grid SAT test count follows the formula n(n−1)/2, which is O(n²). At 10 objects, there are 45 tests, at 100, there are 4950 tests, and at 500, there are 124750. This confirms that the no-grid implementation checks every possible pair every frame. The grid reduces this dramatically. At 500 objects with cellSize=10, tetrahedrons require only 488 SAT tests per frame and cubes require 494. This is a reduction of over 99.6% compared to the baseline. The near-flat growth of the grid lines on a logarithmic scale confirms the O(n) behaviour described in the research paper of Teschner,M. (Teschner et al., 2003). Each object only checks against its local neighbourhood, regardless of total scene size. At 10 objects, the grid produces 0 SAT tests since no objects are close enough to share a cell, which also explains the 0 collisions seen in the low object count grid tests.
 
 ### Figure 3 - Accuracy vs Cell Size (500 objects)
 ![Figure 3](https://github.com/hristodinkov/AdvRendering/blob/main/Graphs%20and%20Images/AccuracyVSCellSizeCollisionsDetectedAndFrameTime.png)
