@@ -178,3 +178,17 @@ This data is later used to generate graphs and compare the performance of SAT al
 
 The following tests were conducted on a fixed hardware setup (Victus by HP Gaming Laptop 16, AMD Ryzen 7 7840HS, NVIDIA GeForce RTX 4060 Laptop GPU, 32GB RAM) with only the engine running to minimise external interference. All tests used a fixed random seed (47) to ensure identical object spawn positions, axes of movement and phase offsets across every setting. Each test recorded 200 frames using a fixed timestep of 1/60s to guarantee that every object movement is the same regardless of actual frame rate. The baseline for all comparisons is the no-grid test, where every object is tested against every other object(including itself as well) using SAT directly.
 
+### Figure 1 — Frame Time vs Object Count (Grid vs No Grid)
+![Figure 1](https://github.com/hristodinkov/AdvRendering/blob/main/Graphs%20and%20Images/FrameTimeVsObjCount.png)
+
+As seen in Figure 1, the frame time grows significantly faster without the grid as the object count increases. At 10 objects, the difference between grid with a cell size of 10 and no-grid is minimal for both shapes. Tetrahedrons take 0.0022s without the grid versus 0.0007s with it, and cubes take 0.0098s versus 0.0006s. However, the gap becomes bigger at higher object counts. At 500 objects, tetrahedrons without the grid take 3.1629s per frame compared to just 0.0188s with the grid. For cubes, the no-grid test crashed at 500 objects, while the grid with a cell size of 10 handled it at 0.1143s per frame, demonstrating that the grid is not just an optimisation but a requirement for scenes with a lot of 3D convex shapes.
+
+The logarithmic scale reveals that both no-grid lines grow in a curve consistent with O(n²) behaviour. Doubling the object count roughly quadruples the frame time. By contrast, the grid lines rose more slowly, making a linear growth. The crossover point where the grid becomes dramatically beneficial is visible between 10 and 50 objects. At 10 objects, the grid already outperforms the no-grid test, but the difference grows exponentially as object count increases. At 500 objects, the grid is around 168 times faster for tetrahedrons, and for cubes, the no-grid test crashed while the grid handled it without any issues.
+
+### Figure 2 — SAT Tests vs Object Count (Grid vs No Grid)
+![Figure 2](https://github.com/hristodinkov/AdvRendering/blob/main/Graphs%20and%20Images/SATTestsVSObjCountGridvsNoGrid.png)
+
+### Figure 3 - Accuracy vs Cell Size (500 objects)
+![Figure 3](https://github.com/hristodinkov/AdvRendering/blob/main/Graphs%20and%20Images/AccuracyVSCellSizeCollisionsDetectedAndFrameTime.png)
+
+## Trade-offs and Future Improvements
