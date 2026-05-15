@@ -173,4 +173,8 @@ At the end of the run, the tool outputs all collected samples into a CSV file. T
 label,objects,useGrid,seed,time,frame,fps,frameTime,satTests,satTime
 ```
 This data is later used to generate graphs and compare the performance of SAT alone versus SAT combined with the spatial hash grid.
+
 ## Test and Analysis
+
+The following tests were conducted on a fixed hardware setup (Victus by HP Gaming Laptop 16, AMD Ryzen 7 7840HS, NVIDIA GeForce RTX 4060 Laptop GPU, 32GB RAM) with only the engine running to minimise external interference. All tests used a fixed random seed (47) to ensure identical object spawn positions, axes of movement and phase offsets across every setting. Each test recorded 200 frames using a fixed timestep of 1/60s to guarantee that every object movement is the same regardless of actual frame rate. The baseline for all comparisons is the no-grid test, where every object is tested against every other object(including itself as well) using SAT directly.
+
