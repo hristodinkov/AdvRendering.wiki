@@ -180,7 +180,7 @@ This data is later used to generate graphs and compare the performance of SAT al
 The following tests were conducted on a fixed hardware setup (Victus by HP Gaming Laptop 16, AMD Ryzen 7 7840HS, NVIDIA GeForce RTX 4060 Laptop GPU, 32GB RAM) with only the engine running to minimise external interference. All tests used a fixed random seed (47) to ensure identical object spawn positions, axes of movement and phase offsets across every setting. Each test recorded 200 frames using a fixed timestep of 1/60s to guarantee that every object movement is the same regardless of actual frame rate. The baseline for all comparisons is the no-grid test, where every object is tested against every other object using SAT directly.
 
 ### Figure 1 — Frame Time vs Object Count (Grid vs No Grid)
-![Figure 1](https://github.com/hristodinkov/AdvRendering/blob/main/Graphs%20and%20Images/FrameTimeVsObjCount.png)
+![Figure 1](https://github.com/hristodinkov/AdvRendering/blob/main/Graphs%20and%20Images/frameTimeLogvsObjCount.png)
 
 As seen in Figure 1, the frame time grows significantly faster without the grid as the object count increases. At 10 objects, the difference between grid with a cell size of 10 and no-grid is minimal for both shapes. Tetrahedrons take 0.0022s without the grid versus 0.0007s with it, and cubes take 0.0098s versus 0.0006s. However, the gap becomes bigger at higher object counts. At 500 objects, tetrahedrons without the grid take 3.1629s per frame compared to just 0.0188s with the grid. For cubes, the no-grid test crashed at 500 objects, while the grid with a cell size of 10 handled it at 0.1143s per frame, demonstrating that the grid is not just an optimisation but a requirement for scenes with a lot of 3D convex shapes.
 
@@ -194,7 +194,7 @@ Figure 2 proves the Big-O notation complexity of both approaches. The no-grid SA
 Overall, the near-flat growth of the grid lines on a logarithmic scale confirms the O(n) behaviour described in the research paper of Teschner,M. (Teschner et al., 2003). Each object only checks against its local neighbourhood, regardless of total scene size.
 
 ### Figure 3 - Accuracy vs Cell Size (500 objects)
-![Figure 3](https://github.com/hristodinkov/AdvRendering/blob/main/Graphs%20and%20Images/AccuracyVSCellSizeCollisionsDetectedAndFrameTime.png)
+![Figure 3](https://github.com/hristodinkov/AdvRendering/blob/main/Graphs%20and%20Images/accuracyVSCellSizeLog.png)
 
 Figure 3 reveals a clear trade-off between performance and accuracy as cell size changes. The frame time lines (right axis) increase steadily as cell size grows larger, since larger cells contain more objects and therefore generate more candidate pairs to test with SAT. This confirms that smaller cells are faster but only up to a point.
 
