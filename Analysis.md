@@ -128,20 +128,26 @@ struct CellCoordHash {
 #### Inserting objects into the grid
 The following code detects all pairs from all cells that might be colliding. Objects in the same or neighbouring cells are considered potential collision pairs. The (A<B) guarantees that no pair of duplicates exists, because it will check all possible pairs.
 ```C++
-for (auto& [coord, objects] : table) {
-        for (auto& off : neighborOffsets) {
-            CellCoord neighbor = {coord.i+off.i, coord.j+off.j, coord.k+off.k};
+for (auto& pair : table) {
+        CellCoord cellCoord = pair.first;
+        auto& objectsInCell = pair.second;
 
-            if (!table.contains(neighbor)) {
+        for (auto& offset : neighborOffsets) {
+            CellCoord neighbourCoord;
+            neighbourCoord.i = cellCoord.i + offset.i;
+            neighbourCoord.j = cellCoord.j + offset.j;
+            neighbourCoord.k = cellCoord.k + offset.k;
+
+            if (!table.contains(neighbourCoord)) {
                 continue;
             }
 
-            auto& others = table[neighbor];
+            auto& objectsInNeighbour = table[neighbourCoord];
 
-            for (auto* A : objects) {
-                for (auto* B : others) {
-                    if (A<B) {
-                        pairs.emplace_back(A,B);
+            for (auto* objectA : objectsInCell) {
+                for (auto* objectB : objectsInNeighbour) {
+                    if (objectA < objectB) {
+                        pairs.emplace_back(objectA, objectB);
                     }
                 }
             }
